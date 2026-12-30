@@ -7,7 +7,7 @@ struct VaultSettings: Equatable, Identifiable, Codable {
     }
     
     let id: UUID
-    let path: String
+    var path: String
     let name: String
     var type: VaultType = .obsidian
     private var _bookmarkData: Data?

@@ -1,0 +1,46 @@
+// JavaScript for Automation. Keep note data in the JSON response.
+function listNotes(app) {
+    const rows = [];
+    for (const account of app.accounts()) {
+        const accountID = account.id(), accountName = account.name();
+        const seen = new Set();
+        function visit(folder, parent) {
+            const folderID = folder.id();
+            if (seen.has(folderID)) return;
+            seen.add(folderID);
+            const name = folder.name();
+            if (name === "Recently Deleted") return;
+            const path = parent ? parent + " / " + name : name;
+            for (const note of folder.notes()) {
+                rows.push({accountID, account: accountName, folderID, folder: path,
+                    id: note.id(), title: note.name(), modified: note.modificationDate().getTime() / 1000});
+            }
+            for (const child of folder.folders()) visit(child, path);
+        }
+        for (const folder of account.folders()) visit(folder, "");
+    }
+    return JSON.stringify(rows);
+}
+
+function run(argv) {
+    try {
+        const app = Application("com.apple.Notes");
+        let value = "";
+        switch (argv[0]) {
+        case "list": value = listNotes(app); break;
+        case "body": value = app.notes.byId(argv[1]).body(); break;
+        case "open": app.activate(); app.show(app.notes.byId(argv[1])); break;
+        case "create": {
+            app.activate();
+            const note = app.Note();
+            app.notes.push(note);
+            app.show(note);
+            break;
+        }
+        default: throw Error("Unknown operation");
+        }
+        return JSON.stringify({value});
+    } catch (error) {
+        return JSON.stringify({error: Number(error.errorNumber) || -1});
+    }
+}

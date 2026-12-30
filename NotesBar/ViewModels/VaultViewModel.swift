@@ -7,6 +7,10 @@ class VaultViewModel: ObservableObject {
     @Published var savedVaults: [VaultSettings] = []
     @Published var isVaultSelected: Bool = false
     
+    private var activeURL: URL?
+    private let appleSearchKey = "includeAppleNotesInSearch"
+    deinit { activeURL?.stopAccessingSecurityScopedResource() }
+
     private var cachedNotes: [NoteFile] = []
     
     static let appleNotesVaultId = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
@@ -36,60 +40,44 @@ class VaultViewModel: ObservableObject {
         }
     }
     
-    func switchToVault(_ vault: VaultSettings) {
+    func switchToVault(_ selection: VaultSettings) {
+        var vault = selection
+        var nextURL: URL?
         if vault.type == .appleNotes {
-            currentVault = vault
-            isVaultSelected = true
-            UserDefaults.standard.set(Self.appleNotesVaultId.uuidString, forKey: "lastUsedVaultId")
-            objectWillChange.send()
-            AppleNotesManager.shared.preloadCache()
-            NotificationCenter.default.post(name: NSNotification.Name("RefreshVaultFiles"), object: nil)
-            return
-        }
-        
-        // Stop accessing the previous vault if any
-        if let currentVault = currentVault {
-            let currentURL = URL(fileURLWithPath: currentVault.path)
-            currentURL.stopAccessingSecurityScopedResource()
-        }
-        
-        // Start accessing the new vault
-        _ = URL(fileURLWithPath: vault.path)
-        if let bookmarkData = vault.bookmarkData {
+            UserDefaults.standard.set(true, forKey: appleSearchKey)
+        } else {
+            guard let data = vault.bookmarkData else { return }
             do {
-                var isStale = false
-                let url = try URL(
-                    resolvingBookmarkData: bookmarkData,
-                    options: [.withSecurityScope],
-                    relativeTo: nil,
-                    bookmarkDataIsStale: &isStale
-                )
-                
-                if isStale {
-                    print("Debug: Bookmark is stale, requesting new access")
-                    return
+                var stale = false
+                let url = try URL(resolvingBookmarkData: data, options: [.withSecurityScope],
+                                  relativeTo: nil, bookmarkDataIsStale: &stale)
+                guard url.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
+                nextURL = url
+                if stale || vault.path != url.path {
+                    vault.path = url.path
+                    vault.bookmarkData = try url.bookmarkData(options: [.withSecurityScope],
+                                                              includingResourceValuesForKeys: nil, relativeTo: nil)
+                    vault.saveToDefaults()
+                    savedVaults = VaultSettings.loadFromDefaults()
                 }
-                
-                guard url.startAccessingSecurityScopedResource() else {
-                    print("Debug: Failed to access security-scoped resource from bookmark")
-                    return
-                }
-                
-                currentVault = vault
-                isVaultSelected = true
-                UserDefaults.standard.set(vault.id.uuidString, forKey: "lastUsedVaultId")
-                
-                // Notify observers that vault has changed
-                objectWillChange.send()
-                
-                // Post notification to trigger file refresh
-                NotificationCenter.default.post(name: NSNotification.Name("RefreshVaultFiles"), object: nil)
             } catch {
-                print("Debug: Failed to resolve bookmark: \(error.localizedDescription)")
+                nextURL?.stopAccessingSecurityScopedResource()
+                vaultAccessError = "Select this folder again to restore access."
+                return
             }
         }
+        activeURL?.stopAccessingSecurityScopedResource()
+        activeURL = nextURL
+        vaultAccessError = nil
+        currentVault = vault
+        isVaultSelected = true
+        let id = vault.type == .appleNotes ? Self.appleNotesVaultId : vault.id
+        UserDefaults.standard.set(id.uuidString, forKey: "lastUsedVaultId")
+        NotificationCenter.default.post(name: Notification.Name("RefreshVaultFiles"), object: nil)
     }
-    
+
+    @Published var vaultAccessError: String?
+
     func selectVault() {
         let openPanel = NSOpenPanel()
         openPanel.canChooseDirectories = true
@@ -108,11 +96,6 @@ class VaultViewModel: ObservableObject {
                     relativeTo: nil
                 )
                 
-                guard url.startAccessingSecurityScopedResource() else {
-                    print("Debug: Failed to access new vault")
-                    return
-                }
-                
                 var vaultSettings = VaultSettings(path: url.path, name: url.lastPathComponent)
                 vaultSettings.bookmarkData = bookmarkData
                 vaultSettings.saveToDefaults()
@@ -128,14 +111,19 @@ class VaultViewModel: ObservableObject {
     func removeVault(_ vault: VaultSettings) {
         if let index = savedVaults.firstIndex(where: { $0.id == vault.id }) {
             savedVaults.remove(at: index)
+            UserDefaults.standard.removeObject(forKey: "vaultBookmark_\(vault.id.uuidString)")
+            cachedNotes.removeAll()
+            SpotlightManager.shared.clearIndex()
             
             // If we're removing the current vault, switch to another one if available
             if currentVault?.id == vault.id {
+                activeURL?.stopAccessingSecurityScopedResource()
+                activeURL = nil
+                currentVault = nil
+                isVaultSelected = false
+                UserDefaults.standard.removeObject(forKey: "lastUsedVaultId")
                 if let nextVault = savedVaults.first {
                     switchToVault(nextVault)
-                } else {
-                    currentVault = nil
-                    isVaultSelected = false
                 }
             }
             
@@ -171,19 +159,17 @@ class VaultViewModel: ObservableObject {
             }
         }
         
-        // 2. Fetch Apple Notes
-        group.enter()
-        var hasLeftAppleNotes = false
-        AppleNotesManager.shared.fetchNotes { notes in
-            lock.lock()
-            if !hasLeftAppleNotes {
+        // Avoid prompting for Automation when only local vaults are in use.
+        if UserDefaults.standard.bool(forKey: appleSearchKey) {
+            group.enter()
+            AppleNotesManager.shared.fetchNotes { notes in
+                lock.lock()
                 allNotes.append(contentsOf: notes)
-                hasLeftAppleNotes = true
+                lock.unlock()
                 group.leave()
             }
-            lock.unlock()
         }
-        
+
         group.notify(queue: .main) {
             // Flatten files and filter out directories
             var flatFiles: [NoteFile] = []
@@ -223,32 +209,22 @@ class VaultViewModel: ObservableObject {
         if note.source == .appleNotes {
             AppleNotesManager.shared.openNoteInNotesApp(id: note.id)
         } else {
+            guard let vault = savedVaults.first(where: { note.path.hasPrefix($0.path + "/") }) else { return }
+            if vault.id != currentVault?.id { switchToVault(vault) }
+            guard currentVault?.id == vault.id else { return }
             FloatingWindowManager.shared.openFloatingWindow(for: note, vaultViewModel: self)
         }
     }
     
     private func loadObsidianVault(_ vault: VaultSettings) -> [NoteFile] {
         let fileManager = FileManager.default
-        let vaultURL = URL(fileURLWithPath: vault.path)
-        
-        var isAccessing = false
-        if let bookmarkData = vault.bookmarkData {
-            do {
-                var isStale = false
-                let url = try URL(resolvingBookmarkData: bookmarkData, options: [.withSecurityScope], relativeTo: nil, bookmarkDataIsStale: &isStale)
-                if !isStale && url.startAccessingSecurityScopedResource() {
-                    isAccessing = true
-                }
-            } catch { }
-        }
-        
-        defer {
-            if isAccessing {
-                let url = URL(fileURLWithPath: vault.path)
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-        
+        var stale = false
+        guard let data = vault.bookmarkData,
+              let vaultURL = try? URL(resolvingBookmarkData: data, options: [.withSecurityScope],
+                                      relativeTo: nil, bookmarkDataIsStale: &stale),
+              vaultURL.startAccessingSecurityScopedResource() else { return [] }
+        defer { vaultURL.stopAccessingSecurityScopedResource() }
+
         func loadDirectoryContents(at url: URL, relativePath: String = "") -> [NoteFile] {
             var files: [NoteFile] = []
             do {
@@ -263,10 +239,10 @@ class VaultViewModel: ObservableObject {
                     
                     if isDirectory {
                         let children = loadDirectoryContents(at: itemURL, relativePath: itemRelativePath)
-                        let folder = NoteFile(name: itemURL.lastPathComponent, path: itemURL.path, relativePath: itemRelativePath, isDirectory: true, children: children, source: .obsidian, modificationDate: modificationDate)
+                        let folder = NoteFile(id: itemURL.path, name: itemURL.lastPathComponent, path: itemURL.path, relativePath: itemRelativePath, isDirectory: true, children: children, source: .obsidian, modificationDate: modificationDate)
                         files.append(folder)
                     } else {
-                        let file = NoteFile(name: itemURL.lastPathComponent, path: itemURL.path, relativePath: itemRelativePath, isDirectory: false, children: nil, source: .obsidian, modificationDate: modificationDate)
+                        let file = NoteFile(id: itemURL.path, name: itemURL.lastPathComponent, path: itemURL.path, relativePath: itemRelativePath, isDirectory: false, children: nil, source: .obsidian, modificationDate: modificationDate)
                         files.append(file)
                     }
                 }

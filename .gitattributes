@@ -1,0 +1,3 @@
+
+# Preserve vendored assets byte for byte.
+NotesBar/PreviewAssets/*.txt -text -diff

@@ -19,6 +19,7 @@ class GlobalSearchManager: NSObject {
     }
     
     func setup(vaultViewModel: VaultViewModel) {
+        guard self.vaultViewModel !== vaultViewModel else { return }
         self.vaultViewModel = vaultViewModel
         setupWindow()
         if isGlobalSearchEnabled {

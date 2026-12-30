@@ -24,6 +24,7 @@ struct NotesBarApp: App {
             ContentView()
                 .environmentObject(vaultViewModel)
                 .onAppear {
+                    guard appDelegate.vaultViewModel == nil else { return }
                     appDelegate.vaultViewModel = vaultViewModel
                     GlobalSearchManager.shared.setup(vaultViewModel: vaultViewModel)
                     // Initial indexing

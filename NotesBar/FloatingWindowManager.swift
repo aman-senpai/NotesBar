@@ -103,6 +103,7 @@ struct FloatingNoteView: View {
     let onClose: (UUID) -> Void
 
     @State private var content: String = ""
+    @State private var loadedData: Data?
     @State private var saveError: String?
     @State private var lastSavedContent: String = ""
     @State private var autoSaveTask: Task<Void, Never>?
@@ -137,6 +138,7 @@ struct FloatingNoteView: View {
                 if !isEditing && history.count > 1 {
                     Button(action: {
                         withAnimation(.spring(response: 0.3)) {
+                            guard saveContent() else { return }
                             history.removeLast()
                             loadContent()
                         }
@@ -155,7 +157,7 @@ struct FloatingNoteView: View {
                 }
                 .pickerStyle(.segmented)
                 .frame(width: 70)
-                .disabled(renderMode != .markdown)
+                .disabled(renderMode != .markdown || loadedData == nil)
                 .help(renderMode != .markdown ? "Editing disabled for diagrams" : "")
 
                 // Theme toggle button
@@ -232,7 +234,7 @@ struct FloatingNoteView: View {
                     webBackTrigger: $webBackTrigger,
                     onContentChanged: { newContent in
                         content = newContent
-                        lastSavedContent = newContent
+                        scheduleAutoSave()
                     },
                     onLinkClick: { url in
                         handleLinkClick(url)
@@ -257,11 +259,15 @@ struct FloatingNoteView: View {
         }
         .onDisappear {
             autoSaveTask?.cancel()
+            saveContent()
         }
         .preferredColorScheme(selectedTheme == "system" ? nil : (selectedTheme == "dark" ? .dark : .light))
     }
 
     private func loadContent() {
+        autoSaveTask?.cancel()
+        loadedData = nil
+        saveError = nil
         if currentFile.source == .appleNotes {
             renderMode = .appleNotes
             isEditing = false
@@ -276,7 +282,8 @@ struct FloatingNoteView: View {
         let ext = fileURL.pathExtension.lowercased()
         do {
             let fileData = try Data(contentsOf: fileURL)
-            let rawString = String(data: fileData, encoding: .utf8) ?? ""
+            guard let rawString = String(data: fileData, encoding: .utf8) else { throw CocoaError(.fileReadInapplicableStringEncoding) }
+            loadedData = fileData
             if ext == "canvas" {
                 renderMode = .canvas
                 content = rawString
@@ -329,6 +336,7 @@ struct FloatingNoteView: View {
             lastSavedContent = content
         } catch {
             renderMode = .markdown
+            isEditing = false
             content = "Error loading content: \(error.localizedDescription)"
         }
     }
@@ -341,20 +349,25 @@ struct FloatingNoteView: View {
 
             guard !Task.isCancelled else { return }
 
-            await MainActor.run {
+            _ = await MainActor.run {
                 saveContent()
             }
         }
     }
 
-    private func saveContent() {
+    @discardableResult
+    private func saveContent() -> Bool {
+        guard renderMode == .markdown, let loadedData, lastSavedContent != content else { return true }
         let fileURL = URL(fileURLWithPath: currentFile.path)
         do {
-            try content.write(to: fileURL, atomically: true, encoding: .utf8)
+            let data = try NoteSave.write(content, to: fileURL, original: loadedData)
+            self.loadedData = data
             lastSavedContent = content
             saveError = nil
+            return true
         } catch {
             saveError = "Failed to save: \(error.localizedDescription)"
+            return false
         }
     }
 
@@ -405,6 +418,7 @@ struct FloatingNoteView: View {
 
     private func navigateTo(_ file: NoteFile) {
         withAnimation(.spring(response: 0.3)) {
+            guard saveContent() else { return }
             history.append(file)
             loadContent()
         }

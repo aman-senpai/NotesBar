@@ -1,0 +1,19 @@
+name: Release checks
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: scripts/test.sh
+      - run: scripts/test-preview.sh
+      - run: scripts/build.sh CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=-

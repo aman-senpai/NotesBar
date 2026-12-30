@@ -119,3 +119,4 @@ code-review-graph.db-shm
 code-review-graph.db-wal
 .code-review-graph/
 code-review-graph-analysis
+/build/

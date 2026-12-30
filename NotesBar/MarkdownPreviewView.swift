@@ -257,6 +257,7 @@ struct MarkdownWebView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(JSAssets(), forURLScheme: "notesbar-preview")
         config.userContentController.add(context.coordinator, name: "checkboxToggle")
         config.userContentController.add(context.coordinator, name: "wikilinkClick")
         let webView = WKWebView(frame: .zero, configuration: config)
@@ -329,8 +330,13 @@ struct MarkdownWebView: NSViewRepresentable {
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-            if message.name == "checkboxToggle", let newContent = message.body as? String {
-                parent.onContentChanged?(newContent)
+            guard message.frameInfo.isMainFrame, !parent.isOnExternalPage,
+                  message.frameInfo.request.url?.isFileURL == true || message.frameInfo.request.url?.absoluteString == "about:blank" else { return }
+            if message.name == "checkboxToggle", parent.renderMode == .markdown,
+               let payload = message.body as? [String: Any], let line = payload["line"] as? Int,
+               let checked = payload["checked"] as? Bool,
+               let updated = NoteSave.toggle(parent.content, line: line, checked: checked) {
+                parent.onContentChanged?(updated)
             } else if message.name == "wikilinkClick", let noteName = message.body as? String {
                 if let url = URL(string: "wikilink:\(noteName)") {
                     parent.onLinkClick?(url)

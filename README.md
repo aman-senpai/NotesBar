@@ -76,3 +76,7 @@ graph LR
 ## License
 
 [MIT](LICENSE)
+
+## Building from source
+
+See [release verification](RELEASE.md) for the build and regression tests. The source candidate includes offline math and diagram rendering. Choose Apple Notes to enable Automation. You can exclude it from search in Settings.

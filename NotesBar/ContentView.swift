@@ -9,48 +9,6 @@ import SwiftUI
 import Foundation
 import AppKit
 
-enum NoteSource: String, Codable {
-    case obsidian
-    case appleNotes
-}
-
-enum SortOption: String, CaseIterable, Codable {
-    case nameAsc = "Name (A-Z)"
-    case nameDesc = "Name (Z-A)"
-    case dateDesc = "Date Modified (Newest)"
-    case dateAsc = "Date Modified (Oldest)"
-}
-
-struct NoteFile: Identifiable, Hashable {
-    let id: String
-    let name: String
-    let path: String
-    let relativePath: String
-    let isDirectory: Bool
-    var children: [NoteFile]?
-    var source: NoteSource = .obsidian
-    var modificationDate: Date? = nil
-    
-    init(id: String = UUID().uuidString, name: String, path: String, relativePath: String, isDirectory: Bool, children: [NoteFile]? = nil, source: NoteSource = .obsidian, modificationDate: Date? = nil) {
-        self.id = id
-        self.name = name
-        self.path = path
-        self.relativePath = relativePath
-        self.isDirectory = isDirectory
-        self.children = children
-        self.source = source
-        self.modificationDate = modificationDate
-    }
-    
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-    }
-    
-    static func == (lhs: NoteFile, rhs: NoteFile) -> Bool {
-        lhs.id == rhs.id
-    }
-}
-
 struct ContentView: View {
     @EnvironmentObject private var vaultViewModel: VaultViewModel
 
@@ -144,7 +102,11 @@ struct ContentView: View {
                             .lineLimit(1)
                             .foregroundColor(.primary)
                         
-                        if isLoading {
+                        if let error = vaultViewModel.vaultAccessError {
+                Text(error)
+                Button("Select Folder") { vaultViewModel.selectVault() }
+                Spacer()
+            } else if isLoading {
                             ProgressView()
                                 .controlSize(.small)
                                 .scaleEffect(0.7)
@@ -257,6 +219,7 @@ struct ContentView: View {
                         .foregroundColor(.primary.opacity(0.7))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
+                    Button("Retry") { loadVaultContents() }
                     Button("Open Privacy & Security Settings") {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
                             NSWorkspace.shared.open(url)
@@ -267,6 +230,10 @@ struct ContentView: View {
                     .padding(.horizontal, 12)
                     Spacer()
                 }
+            } else if vaultViewModel.currentVault?.type == .appleNotes && vaultFiles.isEmpty {
+                ContentUnavailableView("No Apple Notes", systemImage: "note.text", description: Text("Create a note in Notes or check your accounts."))
+                Button("Refresh") { loadVaultContents() }
+                Spacer()
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -287,39 +254,22 @@ struct ContentView: View {
             }
         }
         .frame(width: 400, height: 600)
-        .onAppear {
+        .onAppear { loadVaultContents() }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("RefreshVaultFiles"))) { _ in
             loadVaultContents()
-
-            NotificationCenter.default.addObserver(
-                forName: NSNotification.Name("RefreshVaultFiles"),
-                object: nil,
-                queue: .main
-            ) { _ in
-                loadVaultContents()
-            }
-
-            NotificationCenter.default.addObserver(
-                forName: .appleNotesPermissionDenied,
-                object: nil,
-                queue: .main
-            ) { notification in
-                let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "NotesBar"
-                let detail = notification.object as? String ?? ""
-                appleNotesError = "\(appName) doesn't have permission to control Apple Notes.\n\nGrant permission in System Settings > Privacy & Security > Automation.\n\n\(detail)"
-                isLoading = false
-            }
-
-            NotificationCenter.default.addObserver(
-                forName: .appleNotesFetchFailed,
-                object: nil,
-                queue: .main
-            ) { notification in
-                appleNotesError = notification.object as? String ?? "Failed to load Apple Notes. Check permissions."
-                isLoading = false
-            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .appleNotesPermissionDenied)) { _ in
+            guard vaultViewModel.currentVault?.type == .appleNotes else { return }
+            appleNotesError = "Allow NotesBar to control Notes in System Settings → Privacy & Security → Automation, then retry."
+            isLoading = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .appleNotesFetchFailed)) { notification in
+            guard vaultViewModel.currentVault?.type == .appleNotes else { return }
+            appleNotesError = notification.object as? String ?? "Failed to load Apple Notes."
+            isLoading = false
         }
     }
-    
+
     private var filteredFiles: [NoteFile] {
         let filesToSort: [NoteFile]
         
@@ -390,6 +340,7 @@ struct ContentView: View {
         // Clear old files before loading new ones
         vaultFiles = []
         appleNotesError = nil
+        isLoading = false
 
         if vault.type == .appleNotes {
             isLoading = true
@@ -424,6 +375,7 @@ struct ContentView: View {
                         // Recursively load children for directories
                         let children = loadDirectoryContents(at: url, relativePath: itemRelativePath)
                         return NoteFile(
+                            id: url.path,
                             name: url.lastPathComponent,
                             path: url.path,
                             relativePath: itemRelativePath,
@@ -435,6 +387,7 @@ struct ContentView: View {
                         // Also skip common non-markdown hidden files if needed, 
                         // but sticking to prefix check as requested.
                         return NoteFile(
+                            id: url.path,
                             name: url.lastPathComponent,
                             path: url.path,
                             relativePath: itemRelativePath,

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage("isGlobalSearchEnabled") private var isGlobalSearchEnabled: Bool = true
-    @AppStorage("isSpotlightIndexingEnabled") private var isSpotlightIndexingEnabled: Bool = true
+    @AppStorage("isSpotlightIndexingEnabled") private var isSpotlightIndexingEnabled: Bool = false
     @AppStorage("isSpotlightTabSearchEnabled") private var isSpotlightTabSearchEnabled: Bool = true
 
     var body: some View {
@@ -30,10 +30,13 @@ struct SettingsView: View {
 
 struct GeneralSettingsView: View {
     @Binding var isGlobalSearchEnabled: Bool
+    @AppStorage("includeAppleNotesInSearch") private var includeAppleNotes = false
     
     var body: some View {
         Form {
             Section(header: Text("Keyboard Shortcuts")) {
+                Toggle("Include Apple Notes in search", isOn: $includeAppleNotes)
+                    .onChange(of: includeAppleNotes) { if !includeAppleNotes { SpotlightManager.shared.clearIndex() } }
                 Toggle("Enable Global Search Shortcut", isOn: $isGlobalSearchEnabled)
                 Text("Use Ctrl + N to open the spotlight-style search from anywhere.")
                     .font(.caption)
@@ -52,6 +55,7 @@ struct SpotlightSettingsView: View {
         Form {
             Section(header: Text("System Integration")) {
                 Toggle("Show Notes in System Spotlight", isOn: $isSpotlightIndexingEnabled)
+                    .onChange(of: isSpotlightIndexingEnabled) { if !isSpotlightIndexingEnabled { SpotlightManager.shared.clearIndex() } }
                 Toggle("Enable Spotlight 'Tab to Search'", isOn: $isSpotlightTabSearchEnabled)
                 
                 Text("Indexing your notes allows you to find them via Cmd+Space. 'Tab to Search' lets you type 'NotesBar', press Tab, and search only your notes.")

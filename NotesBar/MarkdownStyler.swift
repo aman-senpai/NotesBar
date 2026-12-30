@@ -292,10 +292,10 @@ enum MarkdownStyler {
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <script src="\(JSAssets.mermaidScript)"></script>
-            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-            <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-            <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+            <script src="notesbar-preview://assets/mermaid"></script>
+            <link rel="stylesheet" href="notesbar-preview://assets/katex-style">
+            <script defer src="notesbar-preview://assets/katex"></script>
+            <script defer src="notesbar-preview://assets/auto-render" onload="renderMathInElement(document.body);"></script>
             <style>
                 :root {
                     --bg-color: transparent;
@@ -581,7 +581,7 @@ enum MarkdownStyler {
                         mermaid.initialize({ 
                             startOnLoad: false, 
                             theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default',
-                            securityLevel: 'loose',
+                            securityLevel: 'strict',
                             fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif'
                         });
                         mermaid.run();

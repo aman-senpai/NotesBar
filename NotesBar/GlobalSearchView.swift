@@ -38,7 +38,7 @@ struct GlobalSearchView: View {
                 TextField("Search all notes...", text: $searchText)
                     .textFieldStyle(PlainTextFieldStyle())
                     .font(.system(size: 24, weight: .light))
-                    .onChange(of: searchText) { _ in
+                    .onChange(of: searchText) {
                         if let first = filteredNotes.first {
                             selectedNoteId = first.id
                         } else {
@@ -88,7 +88,7 @@ struct GlobalSearchView: View {
                             }
                             .listStyle(SidebarListStyle())
                             .clipped()
-                            .onChange(of: selectedNoteId) { id in
+                            .onChange(of: selectedNoteId) { _, id in
                                 if let id = id {
                                     withAnimation(.easeOut(duration: 0.15)) {
                                         proxy.scrollTo(id, anchor: .center)
