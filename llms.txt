@@ -1,0 +1,10 @@
+# NotesBar
+
+> Search Apple Notes and Obsidian from your Mac menu bar. Preview Markdown, pin a floating note and get back to work with a keyboard shortcut.
+
+## Resources
+
+- [Install](https://aman-senpai.github.io/NotesBar/#install)
+- [Documentation](https://github.com/aman-senpai/NotesBar#readme)
+- [Releases](https://github.com/aman-senpai/NotesBar/releases)
+- [Known issues](https://github.com/aman-senpai/NotesBar/issues)

@@ -1,0 +1,7 @@
+Product imagery derives from this repository's existing README and application artwork.
+Social previews are rendered from the landing page.
+Manrope is distributed under the SIL Open Font License. See manrope-license.txt.
+GSAP and ScrollTrigger are distributed under https://gsap.com/standard-license/
+Lenis is distributed under the MIT license. See lenis-license.txt.
+Instrument Serif is distributed under the SIL Open Font License. See instrument-license.txt.
+The silent demo and poster are encodes of assets/demo.gif.

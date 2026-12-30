@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NotesBar — Search Apple Notes and Obsidian on Mac</title>
+    <meta
+      name="description"
+      content="Search Apple Notes and Obsidian from your Mac menu bar. Preview Markdown, pin a floating note and get back to work with a keyboard shortcut."
+    />
+    <link rel="canonical" href="https://aman-senpai.github.io/NotesBar/" />
+    <link rel="icon" href="site/icon.png" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="NotesBar — Search Apple Notes and Obsidian on Mac"
+    />
+    <meta
+      property="og:description"
+      content="Search Apple Notes and Obsidian from your Mac menu bar. Preview Markdown, pin a floating note and get back to work with a keyboard shortcut."
+    />
+    <meta property="og:url" content="https://aman-senpai.github.io/NotesBar/" />
+    <meta
+      property="og:image"
+      content="https://aman-senpai.github.io/NotesBar/site/share.png"
+    />
+    <meta property="og:image:alt" content="NotesBar on macOS" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "NotesBar",
+        "url": "https://aman-senpai.github.io/NotesBar/",
+        "description": "Search Apple Notes and Obsidian from your Mac menu bar. Preview Markdown, pin a floating note and get back to work with a keyboard shortcut.",
+        "operatingSystem": "macOS 15.3+",
+        "applicationCategory": "ProductivityApplication",
+        "downloadUrl": "https://aman-senpai.github.io/NotesBar/#install",
+        "image": "https://aman-senpai.github.io/NotesBar/site/share.png",
+        "license": "https://github.com/aman-senpai/NotesBar/blob/master/LICENSE",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "sameAs": "https://github.com/aman-senpai/NotesBar"
+      }
+    </script>
+    <link
+      rel="preload"
+      href="site/type.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="site/style.css" />
+    <script defer src="site/gsap.min.js"></script>
+    <script defer src="site/ScrollTrigger.min.js"></script>
+    <script defer src="site/lenis.min.js"></script>
+    <script defer src="site/main.js"></script>
+  </head>
+  <body class="notes">
+    <header>
+      <a class="brand" href="./"
+        ><img src="site/icon.png" width="44" height="44" alt="" />NotesBar</a
+      >
+      <nav>
+        <a href="#tour">Features</a
+        ><a href="https://github.com/aman-senpai/NotesBar#readme">Docs</a
+        ><a href="https://github.com/aman-senpai/NotesBar">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <h1>Two libraries.<br /><em>One search.</em></h1>
+          <p>
+            Find a thought in Apple Notes or Obsidian without leaving the app
+            you’re in. Press Control + N anywhere on your Mac.
+          </p>
+          <div class="actions">
+            <a class="primary" href="#install">Download for Mac ↓</a
+            ><a href="https://github.com/aman-senpai/NotesBar"
+              >Star on GitHub ↗</a
+            >
+          </div>
+        </div>
+        <div class="art">
+          <video
+            width="800"
+            height="478"
+            controls
+            playsinline
+            muted
+            preload="none"
+            poster="site/search.webp"
+            aria-label="Silent NotesBar demo. Search for a note and preview a diagram beside the results."
+            src="site/demo.mp4"
+          >
+            <a href="site/demo.mp4">Watch search demo</a>
+          </video>
+        </div>
+      </section>
+      <section id="tour">
+        <div>
+          <h2>A shortcut to your notes.</h2>
+          <details open>
+            <summary>Search across sources</summary>
+            <p>
+              Choose an Obsidian vault and allow Apple Notes access. Enable
+              Global Search Shortcut in Settings, then press Control + N to
+              search both.
+            </p>
+          </details>
+          <details>
+            <summary>Read before opening</summary>
+            <p>
+              Select a result to preview its content. Markdown previews can
+              include Mermaid diagrams and KaTeX equations.
+            </p>
+          </details>
+          <details>
+            <summary>Keep a note in view</summary>
+            <p>
+              Pin a reference in a floating window while you write or code.
+              Press Escape to dismiss search without switching apps.
+            </p>
+          </details>
+        </div>
+        <div class="keys" aria-label="Control plus N">
+          <kbd>⌃ control</kbd><kbd>N</kbd>
+        </div>
+      </section>
+      <section id="install">
+        <h2>Get NotesBar for Mac.</h2>
+        <div class="actions">
+          <a
+            class="primary"
+            href="https://github.com/aman-senpai/NotesBar/releases/download/v0.6.1/v0.6.1.zip"
+            >macOS · 0.6.1 ↓</a
+          >
+        </div>
+        <p>
+          For macOS 15.3 or later, download the ZIP or install with Homebrew.
+        </p>
+        <div class="command">
+          <code>brew install --cask aman-senpai/apps/notesbar</code
+          ><button hidden>Copy</button>
+        </div>
+        <p>
+          Apple Notes access depends on macOS Automation permissions. If results
+          are empty, check System Settings → Privacy &amp; Security →
+          Automation. If NotesBar is missing, see the
+          <a href="https://github.com/aman-senpai/NotesBar/issues/5"
+            >open compatibility report</a
+          >.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <a href="https://github.com/aman-senpai/NotesBar/blob/master/LICENSE"
+        >NotesBar · MIT</a
+      ><a href="https://github.com/aman-senpai/NotesBar/issues"
+        >Report an issue</a
+      ><a href="https://github.com/aman-senpai/NotesBar">Star on GitHub ↗</a>
+    </footer>
+  </body>
+</html>

@@ -1,29 +1,36 @@
 <div align="center">
-  <img src="NotesBar/Assets.xcassets/AppIcon.appiconset/icon_512x512@1x.png" width="128" height="128" alt="NotesBar Icon"/>
-  <h1>NotesBar</h1>
-  <p><strong>A unified, professional macOS utility for Obsidian and Apple Notes.</strong></p>
+<img src="site/icon.png" alt="" width="92">
+
+# NotesBar
+
+**Find a thought in Apple Notes or Obsidian without leaving the app you’re in. Press Control + N anywhere on your Mac.**
+
+[Website](https://aman-senpai.github.io/NotesBar/) · [Download](https://aman-senpai.github.io/NotesBar/#install) · [Release notes](https://github.com/aman-senpai/NotesBar/releases) · [Report a problem](https://github.com/aman-senpai/NotesBar/issues)
+
+![Search and preview in NotesBar](assets/demo.gif)
 </div>
 
-NotesBar is a high-performance macOS utility designed to seamlessly unify your personal knowledge base across Obsidian and Apple Notes. It provides instantaneous system-wide search, live markdown previews, and floating context preservation, empowering you to interact with your notes without disrupting your primary workflow.
+## Quick start
 
-![NotesBar Demo](assets/demo.gif)
+**macOS 15.3+** · [Download ZIP](https://github.com/aman-senpai/NotesBar/releases/download/v0.6.1/v0.6.1.zip) or use Homebrew
 
----
-
-## 📦 Installation
-
-**Option A — Homebrew (recommended)**
-
-```bash
-brew tap aman-senpai/tap
-brew install --cask notesbar
+```sh
+brew install --cask aman-senpai/apps/notesbar
 ```
 
-**Option B — Manual download**
+Move the unzipped app to Applications if you installed manually. Choose your Obsidian vault and grant access to Apple Notes when prompted.
 
-Download the latest `.zip` from [Releases](https://github.com/aman-senpai/NotesBar/releases), move `NotesBar.app` to `/Applications`, and run.
+## Try it
 
----
+1. Enable **Global Search Shortcut** in Settings and press **Control + N** from another app.
+2. Select a result to preview Markdown, Mermaid diagrams or KaTeX math.
+3. Pin a note in a floating window for reference. Press **Escape** to dismiss search.
+
+### Apple Notes results missing?
+
+Check **System Settings → Privacy & Security → Automation** for NotesBar. Some users have reported missing permissions or empty results on macOS, including Tahoe. See [issue #5](https://github.com/aman-senpai/NotesBar/issues/5) for details.
+
+If NotesBar helps you, [star the project](https://github.com/aman-senpai/NotesBar) or [tell us what could work better](https://github.com/aman-senpai/NotesBar/issues).
 
 ## 🏗 Architecture
 
@@ -59,34 +66,13 @@ graph LR
 
 ---
 
-## ✨ Core Features
-
-* **Unified Search Interface**
-  A high-performance search experience that aggregates content from all Obsidian vaults and Apple Notes simultaneously.
-
-* **Global Accessibility**
-  Access your entire knowledge base from any application using a dedicated system-wide shortcut (`Ctrl + N`).
-
-* **Apple Notes Integration**
-  Native support for viewing and searching Apple Notes with high-fidelity Markdown previews.
-
-* **Spotlight System Integration**
-  Deep integration with macOS Spotlight, including support for specialized “Tab to Search” functionality for rapid note retrieval.
-
-* **Markdown and Diagram Rendering**
-  High-performance rendering of Markdown content, including complex Mermaid diagrams and KaTeX mathematical notation.
-
-* **Persistent Floating Windows**
-  Pin specific notes in independent, floating windows for continuous reference during complex tasks.
-
-* **Context Preservation**
-  Operates entirely from the menu bar and floating panels, ensuring your primary workspace remains undisturbed.
-
----
-
 ## 🙏 Acknowledgments
 
 * Obsidian ecosystem and URI schemes
 * Apple Notes framework and automation services
 * Mermaid.js for diagram rendering
 * KaTeX for mathematical notation support
+
+## License
+
+[MIT](LICENSE)
