@@ -1,6 +1,6 @@
 # NotesBar
 
-> Search Apple Notes and Obsidian from your Mac menu bar. Preview Markdown, pin a floating note and get back to work with a keyboard shortcut.
+> Search Obsidian and Apple Notes from your Mac menu bar with NotesBar. Press Control + N to preview Markdown and pin a note beside your work.
 
 ## Resources
 
@@ -8,3 +8,8 @@
 - [Documentation](https://github.com/aman-senpai/NotesBar#readme)
 - [Releases](https://github.com/aman-senpai/NotesBar/releases)
 - [Known issues](https://github.com/aman-senpai/NotesBar/issues)
+
+## Guides
+
+- [Obsidian menubar setup on Mac](https://aman-senpai.github.io/NotesBar/obsidian-menubar/)
+- [Search Apple Notes and Obsidian together](https://aman-senpai.github.io/NotesBar/apple-notes-obsidian-search/)

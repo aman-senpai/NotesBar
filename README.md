@@ -1,14 +1,16 @@
 <div align="center">
 <img src="site/icon.png" alt="" width="92">
 
-# NotesBar
+# NotesBar — Obsidian menu bar app for Mac
 
-**Find a thought in Apple Notes or Obsidian without leaving the app you’re in. Press Control + N anywhere on your Mac.**
+**One Mac menu bar app for both libraries. Press Control + N to find a note, preview Markdown or keep a reference in view.**
 
 [Website](https://aman-senpai.github.io/NotesBar/) · [Download](https://aman-senpai.github.io/NotesBar/#install) · [Release notes](https://github.com/aman-senpai/NotesBar/releases) · [Report a problem](https://github.com/aman-senpai/NotesBar/issues)
 
 ![Search and preview in NotesBar](assets/demo.gif)
 </div>
+
+[Obsidian menubar setup on Mac](https://aman-senpai.github.io/NotesBar/obsidian-menubar/) · [Search Apple Notes and Obsidian together](https://aman-senpai.github.io/NotesBar/apple-notes-obsidian-search/)
 
 ## Quick start
 

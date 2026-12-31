@@ -1,1 +1,5 @@
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://aman-senpai.github.io/NotesBar/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://aman-senpai.github.io/NotesBar/</loc></url>
+  <url><loc>https://aman-senpai.github.io/NotesBar/obsidian-menubar/</loc></url>
+  <url><loc>https://aman-senpai.github.io/NotesBar/apple-notes-obsidian-search/</loc></url>
+</urlset>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Search Apple Notes and Obsidian with one shortcut | NotesBar</title>
+    <meta
+      name="description"
+      content="Set up NotesBar global search on Mac, check Automation access and troubleshoot missing Apple Notes or Obsidian results without moving your notes."
+    />
+    <link
+      rel="canonical"
+      href="https://aman-senpai.github.io/NotesBar/apple-notes-obsidian-search/"
+    />
+    <link rel="icon" href="../site/icon.png" />
+    <link rel="stylesheet" href="../site/style.css" />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="Search Apple Notes and Obsidian with one shortcut | NotesBar"
+    />
+    <meta
+      property="og:description"
+      content="Set up NotesBar global search on Mac, check Automation access and troubleshoot missing Apple Notes or Obsidian results without moving your notes."
+    />
+    <meta
+      property="og:url"
+      content="https://aman-senpai.github.io/NotesBar/apple-notes-obsidian-search/"
+    />
+    <meta
+      property="og:image"
+      content="https://aman-senpai.github.io/NotesBar/site/share.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Search Apple Notes and Obsidian with one shortcut",
+        "url": "https://aman-senpai.github.io/NotesBar/apple-notes-obsidian-search/",
+        "description": "Set up NotesBar global search on Mac, check Automation access and troubleshoot missing Apple Notes or Obsidian results without moving your notes.",
+        "image": "https://aman-senpai.github.io/NotesBar/site/search.webp",
+        "inLanguage": "en",
+        "about": {
+          "@type": "SoftwareApplication",
+          "name": "NotesBar",
+          "url": "https://aman-senpai.github.io/NotesBar/"
+        }
+      }
+    </script>
+  </head>
+  <body class="notes">
+    <header>
+      <a class="brand" href="../"
+        ><img src="../site/icon.png" width="44" height="44" alt="" />NotesBar</a
+      >
+      <nav>
+        <a href="../#tour">Features</a><a href="../#install">Install</a
+        ><a href="https://github.com/aman-senpai/NotesBar">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <article class="guide">
+        <a class="label" href="../">← NotesBar / Setup guide</a>
+        <h1>Search Apple Notes and Obsidian with one shortcut</h1>
+        <p>
+          Set up NotesBar global search on Mac, check Automation access and
+          troubleshoot missing Apple Notes or Obsidian results without moving
+          your notes.
+        </p>
+        <img
+          src="../site/search.webp"
+          width="800"
+          height="478"
+          alt="NotesBar search results and note preview on a Mac"
+        />
+        <h2>Test each library separately</h2>
+        <p>
+          Use two existing notes with easy-to-recognize titles, one in each app.
+          Open the Obsidian vault from NotesBar and look for the first title.
+          Then select Apple Notes and check the second. This separates a library
+          access problem from a keyboard shortcut problem.
+        </p>
+        <h2>Allow access to Apple Notes</h2>
+        <p>
+          Choose Apple Notes in NotesBar. If macOS asks for permission to
+          control Notes, approve it only if you want NotesBar to read those
+          notes. Review access in System Settings → Privacy &amp; Security →
+          Automation. Expand NotesBar and look for Notes. Folder access for
+          Obsidian is managed separately.
+        </p>
+        <h2>Search from another app</h2>
+        <p>
+          Enable Global Search Shortcut in Settings. With another app in front,
+          press Control + N and search for each title. If the search panel never
+          opens, check whether another utility has registered the same shortcut.
+          If only one library appears, revisit its permissions.
+        </p>
+        <h2>When Automation has no NotesBar entry</h2>
+        <p>
+          The published 0.6.1 build has an
+          <a href="https://github.com/aman-senpai/NotesBar/issues/5"
+            >open Apple Notes compatibility report</a
+          >. If selecting Apple Notes never triggers a prompt, check the report
+          for updates. Include your macOS and NotesBar versions when reporting
+          the problem. Leave note titles, screenshots of private content and
+          vault paths out of public comments.
+        </p>
+        <div class="actions">
+          <a class="primary" href="../#install">Get NotesBar ↓</a
+          ><a href="https://github.com/aman-senpai/NotesBar"
+            >Star on GitHub ↗</a
+          >
+        </div>
+      </article>
+      <section class="guides">
+        <h2>More guides</h2>
+        <a href="../obsidian-menubar/"
+          >Obsidian menubar setup on Mac<span aria-hidden="true">↗</span></a
+        >
+      </section>
+    </main>
+    <footer>
+      <a href="../">NotesBar</a
+      ><a href="https://github.com/aman-senpai/NotesBar/issues"
+        >Report an issue ↗</a
+      >
+    </footer>
+  </body>
+</html>
