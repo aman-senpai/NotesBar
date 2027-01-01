@@ -14,7 +14,9 @@
 
 ## Quick start
 
-**macOS 15.3+** · [Download ZIP](https://github.com/aman-senpai/NotesBar/releases/download/v0.6.1/v0.6.1.zip) or use Homebrew
+**macOS 15.3+** · [Download ZIP](https://github.com/aman-senpai/NotesBar/releases/download/v1.0.1/v1.0.1.zip)
+
+The ZIP is ad hoc signed and not notarized. macOS may block the first launch. Homebrew may offer an earlier version.
 
 ```sh
 brew install --cask aman-senpai/apps/notesbar
