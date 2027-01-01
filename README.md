@@ -16,7 +16,7 @@
 
 **macOS 15.3+** · [Download ZIP](https://github.com/aman-senpai/NotesBar/releases/download/v1.0.1/v1.0.1.zip)
 
-The ZIP is ad hoc signed and not notarized. macOS may block the first launch. Homebrew may offer an earlier version.
+NotesBar 1.0.1 is ad hoc signed and has not been notarized by Apple. macOS may block the first launch. Install the same release with Homebrew using the command below.
 
 ```sh
 brew install --cask aman-senpai/apps/notesbar
@@ -83,4 +83,4 @@ graph LR
 
 ## Building from source
 
-See [release verification](RELEASE.md) for the build and regression tests. The source candidate includes offline math and diagram rendering. Choose Apple Notes to enable Automation. You can exclude it from search in Settings.
+See [release verification](RELEASE.md) for the build and regression tests. NotesBar 1.0.1 bundles the assets for offline math and diagram rendering.
